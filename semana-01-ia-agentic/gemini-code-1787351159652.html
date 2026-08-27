@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Permutaciones (Backtracking, Árbol de Recursión & Consola en Vivo)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --accent: #f43f5e;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --purple: #c084fc;
+      --code-bg: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --highlight-line: rgba(56, 189, 248, 0.22);
+      --highlight-border: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 1.2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1450px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .shortcuts-hint {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    kbd {
+      background: #334155;
+      padding: 0.15rem 0.38rem;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Barra Superior de Controles */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .controls-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"] {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: white;
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      width: 125px;
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    button {
+      background-color: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #475569;
+      border-color: #64748b;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.primary-btn {
+      background-color: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    button.primary-btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    button.step-btn {
+      background-color: #0284c7;
+      color: white;
+      border-color: #38bdf8;
+      font-weight: 700;
+    }
+    button.step-btn:hover:not(:disabled) {
+      background-color: #0ea5e9;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    }
+
+    /* Barra de Progreso y Navegación Rápida */
+    .progress-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #0f172a;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .step-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .step-counter-text {
+      font-family: 'Consolas', monospace;
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    /* Layout Principal de 2 Columnas */
+    .main-workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Panel del Árbol de Recursión (SVG) */
+    .tree-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tree-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tree-title {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tree-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-active { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+    .dot-leaf { background: var(--success); }
+    .dot-visited { background: #64748b; }
+
+    .tree-svg-container {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    /* Estilos de Nodos y Enlaces SVG */
+    .tree-edge {
+      stroke: #334155;
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.3s, stroke-width 0.3s;
+    }
+
+    .tree-edge.edge-active {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      stroke-dasharray: 4;
+      animation: edgeFlow 1s linear infinite;
+    }
+
+    @keyframes edgeFlow {
+      to { stroke-dashoffset: -8; }
+    }
+
+    .tree-edge-label-bg {
+      fill: #1e293b;
+      stroke: #475569;
+      stroke-width: 1;
+      rx: 4;
+    }
+
+    .tree-edge-label {
+      font-family: 'Consolas', monospace;
+      font-size: 9.5px;
+      fill: #94a3b8;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: bold;
+    }
+
+    .tree-node-group {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .tree-node-rect {
+      fill: #1e293b;
+      stroke: #475569;
+      stroke-width: 1.5;
+      rx: 7;
+      transition: all 0.25s ease;
+    }
+
+    .tree-node-text {
+      font-family: 'Consolas', monospace;
+      font-size: 10.5px;
+      fill: #cbd5e1;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .node-active-tree .tree-node-rect {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: rgba(56, 189, 248, 0.2);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+    .node-active-tree .tree-node-text {
+      fill: #ffffff;
+      font-weight: 800;
+    }
+
+    .node-leaf-completed .tree-node-rect {
+      stroke: var(--success);
+      stroke-width: 2;
+      fill: rgba(34, 197, 94, 0.22);
+      filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.4));
+    }
+    .node-leaf-completed .tree-node-text {
+      fill: #86efac;
+    }
+
+    /* Banner de Evento de Memoria / Ciclo de Vida */
+    .mem-event-banner {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      font-family: 'Consolas', monospace;
+    }
+
+    .mem-event-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .badge-alloc { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-swap { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid var(--accent); }
+    .badge-call { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid var(--primary); }
+    .badge-free { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid var(--warning); }
+    .badge-push { background: rgba(192, 132, 252, 0.2); color: #d8b4fe; border: 1px solid var(--purple); }
+    .badge-log { background: rgba(56, 189, 248, 0.25); color: #38bdf8; border: 1px solid #0284c7; }
+    .badge-done { background: #334155; color: #f8fafc; border: 1px solid #64748b; }
+
+    .mem-event-text {
+      color: #e2e8f0;
+      flex: 1;
+    }
+
+    /* Panel Visual: Arreglo de Nodos */
+    .visualizer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 150px;
+      justify-content: center;
+    }
+
+    .array-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      padding: 0.9rem 0.5rem 0.25rem;
+    }
+
+    .element-node {
+      width: 60px;
+      height: 60px;
+      background: #1e293b;
+      border: 2px solid #64748b;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.45rem;
+      font-weight: bold;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      user-select: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .element-node .idx-label {
+      position: absolute;
+      top: -19px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .element-node .role-badge {
+      position: absolute;
+      bottom: -8px;
+      font-size: 0.6rem;
+      font-weight: bold;
+      padding: 1px 5px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .node-depth {
+      border-color: var(--warning);
+      background-color: rgba(245, 158, 11, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
+    .node-depth .role-badge { background: var(--warning); color: #0f172a; }
+
+    .node-target {
+      border-color: var(--primary);
+      background-color: rgba(56, 189, 248, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+    }
+    .node-target .role-badge { background: var(--primary); color: #0f172a; }
+
+    .node-swap {
+      border-color: var(--accent);
+      background-color: rgba(244, 63, 94, 0.25);
+      transform: scale(1.08) translateY(-3px);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.5);
+      animation: swapPulse 0.4s ease-in-out;
+    }
+    .node-swap .role-badge { background: var(--accent); color: white; }
+
+    .node-found {
+      border-color: var(--success);
+      background-color: rgba(34, 197, 94, 0.2);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+    }
+
+    @keyframes swapPulse {
+      0%, 100% { transform: scale(1.08) translateY(-3px); }
+      50% { transform: scale(1.15) translateY(-6px); }
+    }
+
+    /* Caja de Explicación del Paso */
+    .step-box {
+      width: 100%;
+      background: #0f172a;
+      border-left: 4px solid var(--primary);
+      padding: 0.8rem 0.95rem;
+      border-radius: 0 8px 8px 0;
+      min-height: 65px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+    }
+
+    .step-header-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-box .step-number {
+      font-size: 0.72rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .step-phase-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .phase-global { background: #334155; color: #cbd5e1; }
+    .phase-swap { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 1px solid var(--accent); }
+    .phase-backtrack { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid var(--warning); }
+    .phase-found { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid var(--success); }
+
+    .step-box .step-desc {
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .step-desc code {
+      background: #1e293b;
+      color: var(--primary);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.86em;
+    }
+
+    /* Consola de Salida en Vivo (stdout) */
+    .terminal-card {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: #0f172a;
+      padding: 0.4rem 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .terminal-title {
+      font-size: 0.75rem;
+      font-family: 'Consolas', monospace;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .terminal-body {
+      padding: 0.6rem 0.8rem;
+      font-family: 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      max-height: 120px;
+      overflow-y: auto;
+      color: #e2e8f0;
+    }
+
+    .terminal-line {
+      display: flex;
+      gap: 0.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .terminal-line.cmd { color: #38bdf8; font-weight: bold; }
+    .terminal-line.log-perm { color: #4ade80; }
+    .terminal-line.log-final { color: #f59e0b; font-weight: bold; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Panel de Código Fuente (30 Líneas con console.log en tiempo real) */
+    .code-card {
+      background: var(--code-bg);
+      border: 1px solid #334155;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: #1e293b;
+      padding: 0.48rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-header-title {
+      font-size: 0.78rem;
+      font-family: 'Consolas', monospace;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mac-dots { display: flex; gap: 5px; }
+    .mac-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .code-viewer {
+      padding: 0.45rem 0;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.46;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 0.05rem 0.75rem;
+      transition: background-color 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .code-line-num {
+      width: 26px;
+      color: #475569;
+      user-select: none;
+      text-align: right;
+      margin-right: 0.85rem;
+      font-size: 0.74rem;
+    }
+
+    .code-line-content {
+      flex: 1;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+
+    .code-line.line-active {
+      background-color: var(--highlight-line);
+      border-left: 4px solid var(--highlight-border);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .code-line.line-active .code-line-num {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .code-line.line-active::before {
+      content: '▶';
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.62rem;
+      color: var(--primary);
+      animation: pulseArrow 1s infinite alternate;
+    }
+
+    @keyframes pulseArrow {
+      0% { transform: translateY(-50%) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-50%) translateX(2px); opacity: 1; }
+    }
+
+    /* Colores de Sintaxis */
+    .kw { color: #f43f5e; font-weight: 600; }
+    .fn { color: #38bdf8; font-weight: 600; }
+    .cm { color: #64748b; font-style: italic; }
+    .va { color: #f59e0b; }
+    .op { color: #94a3b8; }
+    .st { color: #a7f3d0; }
+
+    /* Inspector de Memoria (Ámbito Exterior + Call Stack) */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .inspector-panel {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.65rem;
+    }
+
+    .inspector-panel-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .var-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.18rem 0;
+      font-family: 'Consolas', monospace;
+      font-size: 0.78rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .var-row:last-child { border-bottom: none; }
+    .var-name { color: #94a3b8; }
+    .var-val { color: var(--primary); font-weight: bold; }
+    .var-val.highlight { color: var(--warning); }
+    .var-val.array-val { color: #6ee7b7; font-size: 0.73rem; }
+
+    /* Call Stack Visualizer */
+    .stack-list {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.25rem;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .stack-frame {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 0.22rem 0.45rem;
+      font-family: 'Consolas', monospace;
+      font-size: 0.73rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .stack-frame.active-frame {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .stack-frame.paused-frame {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: #475569;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .frame-badge {
+      font-size: 0.6rem;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    .frame-badge.top { background: var(--primary); color: #0f172a; }
+    .frame-badge.wait { background: #334155; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Visualizador de Permutaciones</h1>
+      <p>Algoritmo de Intercambio (Backtracking Swap) &middot; Consola en Tiempo Real &middot; Árbol de Recursión</p>
+      <div class="shortcuts-hint">
+        Atajos: <kbd>▶</kbd> Siguiente Paso &middot; <kbd>◀</kbd> Paso Anterior &middot; <kbd>Espacio</kbd> Auto-Reproducir/Pausar
+      </div>
+    </header>
+
+    <!-- Barra de Controles para Presentaciones -->
+    <section class="card controls-grid">
+      <div class="controls-main-row">
+        
+        <div class="input-group">
+          <label for="elementsInput">Elementos:</label>
+          <input type="text" id="elementsInput" value="A, B, C" placeholder="A, B, C">
+          <button onclick="initVisualizer()">Cargar</button>
+        </div>
+
+        <!-- Botones de Navegación Paso a Paso -->
+        <div class="input-group">
+          <button id="prevBtn" onclick="prevStep()">◀ Paso Anterior</button>
+          <button id="nextBtn" class="step-btn" onclick="nextStep()">Siguiente Paso ▶</button>
+          <button id="playBtn" class="primary-btn" onclick="togglePlay()">▶ Auto</button>
+          <button onclick="resetVisualizer()">↺ Reiniciar</button>
+        </div>
+
+        <!-- Control de Velocidad para el modo Auto -->
+        <div class="input-group">
+          <label for="speedRange">Velocidad Auto:</label>
+          <input type="range" id="speedRange" min="200" max="1600" value="850" step="50">
+        </div>
+
+      </div>
+
+      <!-- Barra de Progreso / Scrubber Interactivo -->
+      <div class="progress-bar-row">
+        <label for="stepProgressSlider" style="font-size: 0.8rem; white-space: nowrap;">Navegación:</label>
+        <input type="range" id="stepProgressSlider" class="step-slider" min="0" max="0" value="0" oninput="jumpToStep(this.value)">
+        <span class="step-counter-text" id="stepProgressLabel">Paso 1 / 1</span>
+      </div>
+    </section>
+
+    <!-- Área de Trabajo Principal en 2 Columnas -->
+    <main class="main-workspace">
+      
+      <!-- Columna Izquierda: Árbol de Recursión + Memoria + Consola de Salida -->
+      <div class="column">
+        
+        <!-- Panel del Árbol de Recursión SVG Dinámico -->
+        <section class="card tree-card">
+          <div class="tree-header">
+            <div class="tree-title">
+              <span>🌳 Árbol de Recursión y Ramas (DFS)</span>
+            </div>
+            <div class="tree-legend">
+              <div class="legend-item"><span class="legend-dot dot-active"></span> Activo</div>
+              <div class="legend-item"><span class="legend-dot dot-leaf"></span> Permutación ✅</div>
+              <div class="legend-item"><span class="legend-dot dot-visited"></span> Visitado</div>
+            </div>
+          </div>
+          <div class="tree-svg-container" id="treeContainer">
+            <svg id="treeSvg" width="600" height="240"></svg>
+          </div>
+        </section>
+
+        <!-- Vista del Arreglo en Memoria Compartida (arr) -->
+        <section class="card visualizer-card">
+          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+            Memoria Heap / Referencia Compartida (arr)
+          </div>
+          <div class="array-container" id="arrayDisplay"></div>
+        </section>
+
+        <!-- Banner de Eventos de Memoria y Ciclo de Vida -->
+        <div class="mem-event-banner" id="memBanner">
+          <span class="mem-event-badge badge-alloc" id="memBadge">[ALLOC]</span>
+          <span class="mem-event-text" id="memActionText">Inicializando ejecución global...</span>
+        </div>
+
+        <!-- Explicación Didáctica del Paso Actual -->
+        <div class="step-box">
+          <div class="step-header-info">
+            <div class="step-number" id="stepCounter">Paso 0 de 0</div>
+            <div class="step-phase-badge phase-global" id="phaseBadge">Inicio</div>
+          </div>
+          <div class="step-desc" id="stepDescription">Presiona "Siguiente Paso ▶" para comenzar la explicación paso a paso.</div>
+        </div>
+
+        <!-- Terminal / Consola de Salida en Vivo (stdout) -->
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="mac-dots">
+              <div class="mac-dot dot-red"></div>
+              <div class="mac-dot dot-yellow"></div>
+              <div class="mac-dot dot-green"></div>
+            </div>
+            <div class="terminal-title">
+              <span>Terminal &middot; Salida de Consola (stdout)</span>
+            </div>
+            <span style="font-size: 0.7rem; color: #64748b;" id="termLineCount">0 líneas</span>
+          </div>
+          <div class="terminal-body" id="terminalBody">
+            <div class="terminal-line cmd">&gt; node obtenerPermutaciones.js</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Columna Derecha: Código Fuente con console.log en tiempo real + Inspector -->
+      <div class="column">
+        
+        <!-- Panel de Código Fuente (30 Líneas) -->
+        <section class="card code-card">
+          <div class="code-header">
+            <div class="mac-dots">
+              <div class="mac-dot dot-red"></div>
+              <div class="mac-dot dot-yellow"></div>
+              <div class="mac-dot dot-green"></div>
+            </div>
+            <div class="code-header-title">
+              <span>obtenerPermutaciones.js</span>
+            </div>
+            <span style="font-size: 0.72rem; color: var(--primary); font-family: monospace;">Sincronizado</span>
+          </div>
+
+          <div class="code-viewer" id="codeViewer">
+            <div class="code-line" id="line-1"><span class="code-line-num">1</span><span class="code-line-content"><span class="kw">function</span> <span class="fn">obtenerPermutaciones</span>(<span class="va">arr</span>) {</span></div>
+            <div class="code-line" id="line-2"><span class="code-line-num">2</span><span class="code-line-content">  <span class="kw">const</span> <span class="va">resultado</span> <span class="op">=</span> [];</span></div>
+            <div class="code-line" id="line-3"><span class="code-line-num">3</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-4"><span class="code-line-num">4</span><span class="code-line-content">  <span class="kw">function</span> <span class="fn">backtrack</span>(<span class="va">depth</span>) {</span></div>
+            <div class="code-line" id="line-5"><span class="code-line-num">5</span><span class="code-line-content">    <span class="cm">// 1. CASO BASE: Si llegamos a la última posición, guardamos la permutación</span></span></div>
+            <div class="code-line" id="line-6"><span class="code-line-num">6</span><span class="code-line-content">    <span class="kw">if</span> (<span class="va">depth</span> <span class="op">===</span> <span class="va">arr</span>.<span class="va">length</span> <span class="op">-</span> <span class="va">1</span>) {</span></div>
+            <div class="code-line" id="line-7"><span class="code-line-num">7</span><span class="code-line-content">      <span class="va">console</span>.<span class="fn">log</span>(<span class="st">'Permutación encontrada:'</span>, [...<span class="va">arr</span>]); <span class="cm">// Imprime en tiempo real</span></span></div>
+            <div class="code-line" id="line-8"><span class="code-line-num">8</span><span class="code-line-content">      <span class="va">resultado</span>.<span class="fn">push</span>([...<span class="va">arr</span>]); <span class="cm">// Guardamos una copia del arreglo</span></span></div>
+            <div class="code-line" id="line-9"><span class="code-line-num">9</span><span class="code-line-content">      <span class="kw">return</span>;</span></div>
+            <div class="code-line" id="line-10"><span class="code-line-num">10</span><span class="code-line-content">    }</span></div>
+            <div class="code-line" id="line-11"><span class="code-line-num">11</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-12"><span class="code-line-num">12</span><span class="code-line-content">    <span class="cm">// 2. EXPLORACIÓN: Probar cada elemento disponible para la posición actual</span></span></div>
+            <div class="code-line" id="line-13"><span class="code-line-num">13</span><span class="code-line-content">    <span class="kw">for</span> (<span class="kw">let</span> <span class="va">i</span> <span class="op">=</span> <span class="va">depth</span>; <span class="va">i</span> <span class="op">&lt;</span> <span class="va">arr</span>.<span class="va">length</span>; <span class="va">i</span><span class="op">++</span>) {</span></div>
+            <div class="code-line" id="line-14"><span class="code-line-num">14</span><span class="code-line-content">      <span class="cm">// PASO A: ELEGIR (Swap) -&gt; Ponemos el candidato en la casilla actual</span></span></div>
+            <div class="code-line" id="line-15"><span class="code-line-num">15</span><span class="code-line-content">      [<span class="va">arr</span>[<span class="va">depth</span>], <span class="va">arr</span>[<span class="va">i</span>]] <span class="op">=</span> [<span class="va">arr</span>[<span class="va">i</span>], <span class="va">arr</span>[<span class="va">depth</span>]];</span></div>
+            <div class="code-line" id="line-16"><span class="code-line-num">16</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-17"><span class="code-line-num">17</span><span class="code-line-content">      <span class="cm">// PASO B: EXPLORAR -&gt; Avanzamos a resolver la siguiente casilla</span></span></div>
+            <div class="code-line" id="line-18"><span class="code-line-num">18</span><span class="code-line-content">      <span class="fn">backtrack</span>(<span class="va">depth</span> <span class="op">+</span> <span class="va">1</span>);</span></div>
+            <div class="code-line" id="line-19"><span class="code-line-num">19</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-20"><span class="code-line-num">20</span><span class="code-line-content">      <span class="cm">// PASO C: DESHACER (Unswap / Backtrack) -&gt; Dejamos todo como estaba</span></span></div>
+            <div class="code-line" id="line-21"><span class="code-line-num">21</span><span class="code-line-content">      [<span class="va">arr</span>[<span class="va">depth</span>], <span class="va">arr</span>[<span class="va">i</span>]] <span class="op">=</span> [<span class="va">arr</span>[<span class="va">i</span>], <span class="va">arr</span>[<span class="va">depth</span>]];</span></div>
+            <div class="code-line" id="line-22"><span class="code-line-num">22</span><span class="code-line-content">    }</span></div>
+            <div class="code-line" id="line-23"><span class="code-line-num">23</span><span class="code-line-content">  }</span></div>
+            <div class="code-line" id="line-24"><span class="code-line-num">24</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-25"><span class="code-line-num">25</span><span class="code-line-content">  <span class="fn">backtrack</span>(<span class="va">0</span>);</span></div>
+            <div class="code-line" id="line-26"><span class="code-line-num">26</span><span class="code-line-content">  <span class="kw">return</span> <span class="va">resultado</span>;</span></div>
+            <div class="code-line" id="line-27"><span class="code-line-num">27</span><span class="code-line-content">}</span></div>
+            <div class="code-line" id="line-28"><span class="code-line-num">28</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-29"><span class="code-line-num">29</span><span class="code-line-content"><span class="cm">// Ejemplo de uso:</span></span></div>
+            <div class="code-line" id="line-30"><span class="code-line-num">30</span><span class="code-line-content"><span class="va">console</span>.<span class="fn">log</span>(<span class="fn">obtenerPermutaciones</span>([<span class="st">'A'</span>, <span class="st">'B'</span>, <span class="st">'C'</span>]));</span></div>
+          </div>
+        </section>
+
+        <!-- Inspector de Ámbitos y Call Stack con Ciclo de Vida -->
+        <div class="inspector-grid">
+          
+          <!-- Ámbito Exterior (obtenerPermutaciones) -->
+          <div class="inspector-panel">
+            <div class="inspector-panel-title">
+              <span>📦 Ámbito: obtenerPermutaciones</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">arr (parámetro):</span>
+              <span class="var-val array-val" id="varScopeArr">-</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">resultado (acumulador):</span>
+              <span class="var-val" id="varScopeResultado">[]</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">depth actual (tope):</span>
+              <span class="var-val highlight" id="varDepth">-</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">i actual (tope):</span>
+              <span class="var-val highlight" id="varI">-</span>
+            </div>
+          </div>
+
+          <!-- Pila de Llamadas y Ámbitos Locales -->
+          <div class="inspector-panel">
+            <div class="inspector-panel-title">
+              <span>📚 Call Stack &amp; Scopes Locales</span>
+            </div>
+            <div class="stack-list" id="stackList">
+              <div class="stack-frame active-frame">
+                <span>Global Context</span>
+                <span class="frame-badge top">TOP</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    let steps = [];
+    let currentStepIndex = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let totalExpectedPermutations = 0;
+    let fullTreeLayout = null;
+
+    function factorial(n) {
+      if (n <= 1) return 1;
+      return n * factorial(n - 1);
+    }
+
+    // Constructor del Layout del Árbol Completo (Coordenadas X, Y)
+    function buildFullTreeLayout(initialArr) {
+      const n = initialArr.length;
+      let leafCounter = 0;
+      const nodes = {};
+      const edges = [];
+      const current = [...initialArr];
+
+      function recurse(depth, parentId, swapEdgeLabel, branchIdx) {
+        const id = parentId ? `${parentId}_${branchIdx}` : 'root';
+        const isLeaf = depth === n - 1;
+        const node = {
+          id,
+          depth,
+          parentId,
+          swapEdgeLabel,
+          label: current.join(' '),
+          children: [],
+          leafIndex: null,
+          isLeaf
+        };
+        nodes[id] = node;
+
+        if (parentId) {
+          edges.push({
+            id: `${parentId}->${id}`,
+            from: parentId,
+            to: id,
+            label: swapEdgeLabel
+          });
+          nodes[parentId].children.push(id);
+        }
+
+        if (isLeaf) {
+          node.leafIndex = leafCounter++;
+        } else {
+          for (let i = depth; i < n; i++) {
+            [current[depth], current[i]] = [current[i], current[depth]];
+            recurse(depth + 1, id, `Swap(${depth},${i})`, `${depth}-${i}`);
+            [current[depth], current[i]] = [current[i], current[depth]];
+          }
+        }
+      }
+
+      recurse(0, null, null, null);
+
+      const leafSpacing = n === 2 ? 180 : (n === 3 ? 92 : 60);
+      const levelHeight = 65;
+      const topPadding = 25;
+      const leftPadding = 45;
+
+      function assignCoords(nodeId) {
+        const node = nodes[nodeId];
+        node.y = topPadding + node.depth * levelHeight;
+        if (node.isLeaf) {
+          node.x = leftPadding + node.leafIndex * leafSpacing;
+        } else {
+          node.children.forEach(childId => assignCoords(childId));
+          const firstChild = nodes[node.children[0]];
+          const lastChild = nodes[node.children[node.children.length - 1]];
+          node.x = (firstChild.x + lastChild.x) / 2;
+        }
+      }
+
+      assignCoords('root');
+
+      const totalWidth = Math.max(520, leftPadding * 2 + (leafCounter - 1) * leafSpacing);
+      const totalHeight = topPadding * 2 + (n - 1) * levelHeight + 35;
+
+      return { nodes, edges, totalWidth, totalHeight };
+    }
+
+    // Generador de Traza con Logs de Consola en Tiempo Real
+    function generatePermutationSteps(initialArr) {
+      const trace = [];
+      const current = [...initialArr];
+      const results = [];
+      const callStack = [];
+      const termLogs = [];
+
+      termLogs.push({ type: 'cmd', text: '> node obtenerPermutaciones.js' });
+
+      // Seguimiento dinámico del árbol
+      const visibleNodeIds = new Set(['root']);
+      const visibleEdgeIds = new Set();
+      const completedLeafIds = new Set();
+
+      // Paso 1: Invocación en Línea 30
+      trace.push({
+        lines: [30],
+        arr: [...current],
+        scopeArr: null,
+        results: [],
+        depth: '-',
+        i: '-',
+        activeIndices: [],
+        activeType: 'none',
+        phase: 'global',
+        callStack: [{ name: 'Global Context', desc: 'Invocando obtenerPermutaciones(...)', status: 'active' }],
+        memBadge: { type: 'badge-call', text: '[GLOBAL]' },
+        memAction: 'Iniciando programa: llamada a obtenerPermutaciones([' + initialArr.join(', ') + '])',
+        msg: 'Inicia la ejecución del script en la <strong>Línea 30</strong> al llamar a <code>obtenerPermutaciones([\'A\', \'B\', \'C\'])</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso 2: Entrada a la función y creación del parámetro arr (Línea 1)
+      trace.push({
+        lines: [1],
+        arr: [...current],
+        scopeArr: [...current],
+        results: [],
+        depth: '-',
+        i: '-',
+        activeIndices: [],
+        activeType: 'none',
+        phase: 'global',
+        callStack: [
+          { name: 'Global Context', desc: 'Esperando retorno', status: 'paused' },
+          { name: 'obtenerPermutaciones(arr)', desc: 'arr = [' + current.join(', ') + ']', status: 'active' }
+        ],
+        memBadge: { type: 'badge-alloc', text: '[ALLOC]' },
+        memAction: 'Creando ámbito obtenerPermutaciones: parámetro arr instanciado en memoria',
+        msg: 'Se crea el marco de ejecución de <code>obtenerPermutaciones</code>. El parámetro <code>arr</code> recibe la referencia del arreglo en memoria.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso 3: Creación de la constante acumuladora resultado = [] (Línea 2)
+      trace.push({
+        lines: [2],
+        arr: [...current],
+        scopeArr: [...current],
+        results: [],
+        depth: '-',
+        i: '-',
+        activeIndices: [],
+        activeType: 'none',
+        phase: 'global',
+        callStack: [
+          { name: 'Global Context', desc: 'Esperando retorno', status: 'paused' },
+          { name: 'obtenerPermutaciones(arr)', desc: 'resultado = [] creado', status: 'active' }
+        ],
+        memBadge: { type: 'badge-alloc', text: '[ALLOC]' },
+        memAction: 'const resultado = [] creado en memoria en el ámbito de obtenerPermutaciones',
+        msg: '<strong>Línea 2</strong>: Se reserva memoria para el arreglo acumulador <code>const resultado = []</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso 4: Invocación de backtrack(0) en Línea 25
+      trace.push({
+        lines: [25],
+        arr: [...current],
+        scopeArr: [...current],
+        results: [],
+        depth: 0,
+        i: '-',
+        activeIndices: [0],
+        activeType: 'depth',
+        phase: 'global',
+        callStack: [
+          { name: 'Global Context', desc: 'Pausado', status: 'paused' },
+          { name: 'obtenerPermutaciones(arr)', desc: 'Llamando a backtrack(0)', status: 'active' }
+        ],
+        memBadge: { type: 'badge-call', text: '[CALL]' },
+        memAction: 'Llamada inicial a backtrack(0)',
+        msg: '<strong>Línea 25</strong>: Se inicia el algoritmo recursivo invocando <code>backtrack(0)</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Función Recursiva backtrack con registro de Consola en Tiempo Real
+      function backtrack(depth, currentPath) {
+        visibleNodeIds.add(currentPath);
+
+        callStack.push({
+          name: `backtrack(depth=${depth})`,
+          depth: depth,
+          i: null,
+          status: 'active'
+        });
+
+        // Paso: Evaluación de Caso Base (Línea 6)
+        trace.push({
+          lines: [6],
+          arr: [...current],
+          scopeArr: [...current],
+          results: [...results],
+          depth: depth,
+          i: '-',
+          activeIndices: [depth],
+          activeType: 'depth',
+          phase: 'global',
+          callStack: callStack.map(c => ({...c})),
+          memBadge: { type: 'badge-alloc', text: '[FRAME-NEW]' },
+          memAction: `Marco backtrack(depth=${depth}) creado. Variable depth=${depth} inicializada`,
+          msg: `<strong>Línea 6 (Caso Base)</strong>: Evaluamos si <code>depth (${depth}) === arr.length - 1 (${current.length - 1})</code>.`,
+          treeVisibleNodes: new Set(visibleNodeIds),
+          treeVisibleEdges: new Set(visibleEdgeIds),
+          treeCompletedLeaves: new Set(completedLeafIds),
+          activeTreeNodeId: currentPath,
+          termLogs: [...termLogs]
+        });
+
+        // CASO BASE (Líneas 6-9)
+        if (depth === current.length - 1) {
+          const perm = current.join(' ');
+          results.push(perm);
+          completedLeafIds.add(currentPath);
+
+          // Paso: console.log en tiempo real (Línea 7)
+          termLogs.push({
+            type: 'log-perm',
+            text: `Permutación #${results.length}: [ ${current.map(x => "'" + x + "'").join(', ')} ]`
+          });
+
+          trace.push({
+            lines: [7],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: '-',
+            activeIndices: Array.from({length: current.length}, (_, k) => k),
+            activeType: 'found',
+            phase: 'found',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-log', text: '[CONSOLE.LOG]' },
+            memAction: `console.log('Permutación encontrada:', [${perm}]) impreso en consola en vivo`,
+            msg: `📢 <strong>Línea 7 (Impresión en Consola)</strong>: Se ejecuta <code>console.log(...)</code> imprimiendo <strong>[ ${perm} ]</strong> en tiempo real en la terminal.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          // Paso: Guardar copia en resultado (Línea 8)
+          trace.push({
+            lines: [8],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: '-',
+            activeIndices: Array.from({length: current.length}, (_, k) => k),
+            activeType: 'found',
+            phase: 'found',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-push', text: '[PUSH-COPY]' },
+            memAction: `resultado.push([...arr]) -> Copia [${perm}] añadida al acumulador`,
+            msg: `📦 <strong>Línea 8</strong>: Guardamos una copia inmutable <code>[${perm}]</code> en <code>resultado</code>. ¡Hoja completada en el árbol!`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          // Paso: Retorno y destrucción del marco (Línea 9)
+          trace.push({
+            lines: [9],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: '-',
+            activeIndices: [depth],
+            activeType: 'depth',
+            phase: 'backtrack',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-free', text: '[RETURN/FREE]' },
+            memAction: `return ejecutado. Marco backtrack(depth=${depth}) se destruye y libera memoria`,
+            msg: `<strong>Línea 9</strong>: Se ejecuta <code>return;</code>. El marco <code>backtrack(depth=${depth})</code> finaliza y sus variables locales se <strong>destruyen</strong> de la pila.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          callStack.pop();
+          return;
+        }
+
+        // BUCLE FOR (Líneas 13-22)
+        for (let i = depth; i < current.length; i++) {
+          callStack[callStack.length - 1].i = i;
+          const childPath = `${currentPath}_${depth}-${i}`;
+          const edgeId = `${currentPath}->${childPath}`;
+
+          // 1. Evaluación del for (Línea 13)
+          trace.push({
+            lines: [13],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: i,
+            activeIndices: [depth, i],
+            activeType: 'target',
+            phase: 'global',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-alloc', text: '[VAR-I]' },
+            memAction: `Bucle for: variable local let i = ${i} creada en el ámbito del bloque`,
+            msg: `<strong>Línea 13 (Exploración)</strong>: Se crea la variable local <code>let i = ${i}</code> para probar al candidato <code>arr[${i}] ('${current[i]}')</code> en la posición <code>depth = ${depth}</code>.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          // 2. PASO A: Swap (Línea 15)
+          [current[depth], current[i]] = [current[i], current[depth]];
+          
+          visibleEdgeIds.add(edgeId);
+          visibleNodeIds.add(childPath);
+
+          trace.push({
+            lines: [15],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: i,
+            activeIndices: [depth, i],
+            activeType: 'swap',
+            phase: 'swap',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-swap', text: '[SWAP]' },
+            memAction: `Mutación en arr: arr[${depth}] y arr[${i}] intercambiados -> [${current.join(', ')}]`,
+            msg: `🔄 <strong>Línea 15 (PASO A: ELEGIR)</strong>: Intercambiamos <code>arr[${depth}]</code> con <code>arr[${i}]</code>. Nace la rama <code>Swap(${depth}, ${i})</code> hacia <strong>[ ${current.join(', ')} ]</strong> en el árbol.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: childPath,
+            termLogs: [...termLogs]
+          });
+
+          // 3. PASO B: Invocación Recursiva backtrack(depth + 1) (Línea 18)
+          trace.push({
+            lines: [18],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: i,
+            activeIndices: [depth + 1],
+            activeType: 'depth',
+            phase: 'global',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-call', text: '[CALL-CHILD]' },
+            memAction: `Invocando backtrack(${depth + 1}). Marco actual queda en espera`,
+            msg: `⬇️ <strong>Línea 18 (PASO B: EXPLORAR)</strong>: Invocamos <code>backtrack(${depth + 1})</code>. Descendemos por la rama del árbol.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: childPath,
+            termLogs: [...termLogs]
+          });
+
+          callStack[callStack.length - 1].status = 'paused';
+          backtrack(depth + 1, childPath);
+          callStack[callStack.length - 1].status = 'active';
+
+          // 4. PASO C: Deshacer Swap / Backtrack (Línea 21)
+          [current[depth], current[i]] = [current[i], current[depth]];
+
+          trace.push({
+            lines: [21],
+            arr: [...current],
+            scopeArr: [...current],
+            results: [...results],
+            depth: depth,
+            i: i,
+            activeIndices: [depth, i],
+            activeType: 'backtrack',
+            phase: 'backtrack',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-free', text: '[UNSWAP]' },
+            memAction: `Restaurando arr: deshacer swap entre arr[${depth}] y arr[${i}] -> [${current.join(', ')}]`,
+            msg: `↩️ <strong>Línea 21 (PASO C: DESHACER)</strong>: Deshacemos el swap entre <code>arr[${depth}]</code> y <code>arr[${i}]</code>. Subimos en el árbol regresando al nodo padre para probar la siguiente rama.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+        }
+
+        // Fin del bucle en este marco (Línea 23)
+        trace.push({
+          lines: [23],
+          arr: [...current],
+          scopeArr: [...current],
+          results: [...results],
+          depth: depth,
+          i: '-',
+          activeIndices: [depth],
+          activeType: 'depth',
+          phase: 'backtrack',
+          callStack: callStack.map(c => ({...c})),
+          memBadge: { type: 'badge-free', text: '[FRAME-DESTROY]' },
+          memAction: `Fin del for en depth=${depth}. Marco destruido y liberado de la pila`,
+          msg: `<strong>Línea 23</strong>: Finaliza el bucle <code>for</code> en <code>depth=${depth}</code>. La variable <code>i</code> se destruye y el marco se libera de la pila.`,
+          treeVisibleNodes: new Set(visibleNodeIds),
+          treeVisibleEdges: new Set(visibleEdgeIds),
+          treeCompletedLeaves: new Set(completedLeafIds),
+          activeTreeNodeId: currentPath,
+          termLogs: [...termLogs]
+        });
+
+        callStack.pop();
+      }
+
+      backtrack(0, 'root');
+
+      // Paso Final 1: Retorno en Línea 26
+      trace.push({
+        lines: [26],
+        arr: [...current],
+        scopeArr: [...current],
+        results: [...results],
+        depth: '-',
+        i: '-',
+        activeIndices: [],
+        activeType: 'none',
+        phase: 'found',
+        callStack: [
+          { name: 'Global Context', desc: 'Pausado', status: 'paused' },
+          { name: 'obtenerPermutaciones(arr)', desc: 'return resultado', status: 'active' }
+        ],
+        memBadge: { type: 'badge-push', text: '[RETURN]' },
+        memAction: `return resultado ejecutado con ${results.length} permutaciones completadas`,
+        msg: `<strong>Línea 26</strong>: La función finaliza ejecutando <code>return resultado;</code>, entregando la lista completa de las <strong>${results.length} permutaciones</strong> generadas en el árbol.`,
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso Final 2: Impresión en Consola en Línea 30
+      termLogs.push({
+        type: 'log-final',
+        text: `Salida final devuelta: [ ${results.map(r => `[ '${r.split(' ').join("', '")}' ]`).join(', ')} ]`
+      });
+
+      trace.push({
+        lines: [30],
+        arr: [...current],
+        scopeArr: [...current],
+        results: [...results],
+        depth: '-',
+        i: '-',
+        activeIndices: [],
+        activeType: 'none',
+        phase: 'found',
+        callStack: [
+          { name: 'Global Context', desc: 'console.log([...])', status: 'active' }
+        ],
+        memBadge: { type: 'badge-done', text: '[COMPLETE]' },
+        memAction: `console.log imprimió las ${results.length} permutaciones en la salida estándar`,
+        msg: `🎉 <strong>Línea 30</strong>: <code>console.log(...)</code> imprime el arreglo final acumulado en la consola. ¡Ejecución finalizada con éxito!`,
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      return trace;
+    }
+
+    // Renderizado del Árbol SVG
+    function renderTree(step) {
+      if (!fullTreeLayout) return;
+
+      const svg = document.getElementById('treeSvg');
+      svg.setAttribute('width', fullTreeLayout.totalWidth);
+      svg.setAttribute('height', fullTreeLayout.totalHeight);
+      svg.setAttribute('viewBox', `0 0 ${fullTreeLayout.totalWidth} ${fullTreeLayout.totalHeight}`);
+
+      const nodeWidth = 64;
+      const nodeHeight = 28;
+
+      let html = '';
+
+      fullTreeLayout.edges.forEach(edge => {
+        if (!step.treeVisibleEdges.has(edge.id)) return;
+
+        const fromNode = fullTreeLayout.nodes[edge.from];
+        const toNode = fullTreeLayout.nodes[edge.to];
+
+        const x1 = fromNode.x;
+        const y1 = fromNode.y + nodeHeight / 2;
+        const x2 = toNode.x;
+        const y2 = toNode.y - nodeHeight / 2;
+
+        const midY = (y1 + y2) / 2;
+        const pathD = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+
+        const isEdgeActive = step.activeTreeNodeId === toNode.id;
+
+        html += `<path d="${pathD}" class="tree-edge ${isEdgeActive ? 'edge-active' : ''}" />`;
+
+        const labelX = (x1 + x2) / 2;
+        const labelY = midY;
+        const labelText = edge.label || '';
+        const labelW = labelText.length * 6.5 + 8;
+
+        html += `
+          <g transform="translate(${labelX}, ${labelY})">
+            <rect x="${-labelW/2}" y="-8" width="${labelW}" height="16" class="tree-edge-label-bg" />
+            <text y="0" class="tree-edge-label">${labelText}</text>
+          </g>
+        `;
+      });
+
+      Object.values(fullTreeLayout.nodes).forEach(node => {
+        if (!step.treeVisibleNodes.has(node.id)) return;
+
+        const isActive = step.activeTreeNodeId === node.id;
+        const isCompletedLeaf = step.treeCompletedLeaves.has(node.id);
+
+        let nodeClass = 'tree-node-group';
+        if (isActive) nodeClass += ' node-active-tree';
+        else if (isCompletedLeaf) nodeClass += ' node-leaf-completed';
+
+        const rx = node.x - nodeWidth / 2;
+        const ry = node.y - nodeHeight / 2;
+
+        const checkMark = isCompletedLeaf ? ' ✅' : '';
+
+        html += `
+          <g class="${nodeClass}">
+            <rect x="${rx}" y="${ry}" width="${nodeWidth}" height="${nodeHeight}" class="tree-node-rect" />
+            <text x="${node.x}" y="${node.y}" class="tree-node-text">${node.label}${checkMark}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function initVisualizer() {
+      stopAutoPlay();
+      const rawInput = document.getElementById('elementsInput').value;
+      const elements = rawInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+      if (elements.length < 2 || elements.length > 4) {
+        alert('Por favor ingresa entre 2 y 4 elementos separados por coma para mantener un árbol visualmente claro y óptimo (ej: A, B, C).');
+        return;
+      }
+
+      totalExpectedPermutations = factorial(elements.length);
+      fullTreeLayout = buildFullTreeLayout(elements);
+      steps = generatePermutationSteps(elements);
+
+      const slider = document.getElementById('stepProgressSlider');
+      slider.max = steps.length - 1;
+      slider.value = 0;
+
+      currentStepIndex = 0;
+      renderCurrentStep();
+    }
+
+    function highlightCodeLines(activeLines = []) {
+      document.querySelectorAll('.code-line').forEach(line => {
+        line.classList.remove('line-active');
+      });
+
+      activeLines.forEach(lineNum => {
+        const lineEl = document.getElementById(`line-${lineNum}`);
+        if (lineEl) {
+          lineEl.classList.add('line-active');
+          lineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function renderCurrentStep() {
+      if (steps.length === 0) return;
+
+      const step = steps[currentStepIndex];
+
+      // 1. Contador y Explicación
+      document.getElementById('stepCounter').innerText = `Paso ${currentStepIndex + 1} de ${steps.length}`;
+      document.getElementById('stepDescription').innerHTML = step.msg;
+
+      // Actualizar Slider y Label
+      const slider = document.getElementById('stepProgressSlider');
+      slider.value = currentStepIndex;
+      document.getElementById('stepProgressLabel').innerText = `Paso ${currentStepIndex + 1} / ${steps.length}`;
+
+      // Badge de Fase
+      const phaseBadge = document.getElementById('phaseBadge');
+      phaseBadge.className = 'step-phase-badge';
+      if (step.phase === 'swap') {
+        phaseBadge.classList.add('phase-swap');
+        phaseBadge.innerText = 'Paso A: Swap (Elegir)';
+      } else if (step.phase === 'backtrack') {
+        phaseBadge.classList.add('phase-backtrack');
+        phaseBadge.innerText = 'Paso C: Backtrack (Deshacer)';
+      } else if (step.phase === 'found') {
+        phaseBadge.classList.add('phase-found');
+        phaseBadge.innerText = '¡Permutación Guardada!';
+      } else {
+        phaseBadge.classList.add('phase-global');
+        phaseBadge.innerText = 'Ejecución / Exploración';
+      }
+
+      // 2. Banner de Memoria y Ciclo de Vida
+      const memBadge = document.getElementById('memBadge');
+      memBadge.className = `mem-event-badge ${step.memBadge.type}`;
+      memBadge.innerText = step.memBadge.text;
+      document.getElementById('memActionText').innerText = step.memAction;
+
+      // 3. Renderizar el Árbol de Recursión Dinámico
+      renderTree(step);
+
+      // 4. Renderizado del Arreglo en Memoria
+      const arrayContainer = document.getElementById('arrayDisplay');
+      arrayContainer.innerHTML = '';
+      step.arr.forEach((val, idx) => {
+        const node = document.createElement('div');
+        node.className = 'element-node';
+        
+        let roleBadge = '';
+        if (typeof step.depth === 'number' && step.i === step.depth && idx === step.depth) {
+          roleBadge = '<span class="role-badge">depth=i</span>';
+        } else if (typeof step.depth === 'number' && idx === step.depth) {
+          roleBadge = '<span class="role-badge">depth</span>';
+        } else if (typeof step.i === 'number' && idx === step.i) {
+          roleBadge = '<span class="role-badge">i</span>';
+        }
+
+        node.innerHTML = `
+          <span class="idx-label">[${idx}]</span>
+          ${val}
+          ${roleBadge}
+        `;
+
+        if (step.activeIndices.includes(idx)) {
+          if (step.activeType === 'swap') {
+            node.classList.add('node-swap');
+          } else if (step.activeType === 'found') {
+            node.classList.add('node-found');
+          } else if (idx === step.depth) {
+            node.classList.add('node-depth');
+          } else if (idx === step.i) {
+            node.classList.add('node-target');
+          }
+        }
+        arrayContainer.appendChild(node);
+      });
+
+      // 5. Consola de Salida en Tiempo Real (Terminal stdout)
+      const termBody = document.getElementById('terminalBody');
+      termBody.innerHTML = '';
+      step.termLogs.forEach(log => {
+        const lineEl = document.createElement('div');
+        lineEl.className = `terminal-line ${log.type}`;
+        lineEl.innerText = log.text;
+        termBody.appendChild(lineEl);
+      });
+      document.getElementById('termLineCount').innerText = `${step.termLogs.length} líneas`;
+      termBody.scrollTop = termBody.scrollHeight;
+
+      // 6. Resaltado de Código
+      highlightCodeLines(step.lines);
+
+      // 7. Inspector de Ámbitos y Variables
+      const scopeArrEl = document.getElementById('varScopeArr');
+      const scopeResEl = document.getElementById('varScopeResultado');
+      const depthEl = document.getElementById('varDepth');
+      const iEl = document.getElementById('varI');
+
+      scopeArrEl.innerText = step.scopeArr ? `[${step.scopeArr.join(', ')}]` : '(no inicializado)';
+      scopeResEl.innerText = `[${step.results.length} permutaciones]`;
+      depthEl.innerText = step.depth !== undefined ? step.depth : '-';
+      iEl.innerText = step.i !== undefined ? step.i : '-';
+
+      // 8. Visualizador de Pila de Llamadas y Scopes Locales
+      const stackList = document.getElementById('stackList');
+      stackList.innerHTML = '';
+      step.callStack.forEach((frame, idx) => {
+        const frameEl = document.createElement('div');
+        frameEl.className = 'stack-frame';
+        
+        const isTop = idx === step.callStack.length - 1;
+        if (isTop) {
+          frameEl.classList.add('active-frame');
+        } else if (frame.status === 'paused') {
+          frameEl.classList.add('paused-frame');
+        }
+
+        let badgeHtml = isTop 
+          ? '<span class="frame-badge top">TOP (Activo)</span>' 
+          : '<span class="frame-badge wait">Pausado</span>';
+
+        let varsDesc = '';
+        if (frame.depth !== undefined) {
+          varsDesc = ` <span style="font-size: 0.72rem; color: #94a3b8;">[depth=${frame.depth}, i=${frame.i !== null ? frame.i : '-'}]</span>`;
+        } else if (frame.desc) {
+          varsDesc = ` <span style="font-size: 0.72rem; color: #94a3b8;">[${frame.desc}]</span>`;
+        }
+
+        frameEl.innerHTML = `
+          <div>
+            <span>${frame.name}</span>
+            ${varsDesc}
+          </div>
+          ${badgeHtml}
+        `;
+        stackList.appendChild(frameEl);
+      });
+
+      // 9. Estado de Botones de Navegación
+      document.getElementById('prevBtn').disabled = currentStepIndex === 0;
+      document.getElementById('nextBtn').disabled = currentStepIndex === steps.length - 1;
+    }
+
+    function nextStep() {
+      if (currentStepIndex < steps.length - 1) {
+        currentStepIndex++;
+        renderCurrentStep();
+      } else {
+        stopAutoPlay();
+      }
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderCurrentStep();
+      }
+    }
+
+    function jumpToStep(stepIdx) {
+      const idx = parseInt(stepIdx, 10);
+      if (idx >= 0 && idx < steps.length) {
+        currentStepIndex = idx;
+        renderCurrentStep();
+      }
+    }
+
+    function resetVisualizer() {
+      stopAutoPlay();
+      currentStepIndex = 0;
+      renderCurrentStep();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    }
+
+    function startAutoPlay() {
+      if (currentStepIndex >= steps.length - 1) currentStepIndex = 0;
+      isPlaying = true;
+      document.getElementById('playBtn').innerText = '⏸ Pausa Auto';
+      
+      const speed = 1800 - parseInt(document.getElementById('speedRange').value);
+      playInterval = setInterval(() => {
+        if (currentStepIndex < steps.length - 1) {
+          nextStep();
+        } else {
+          stopAutoPlay();
+        }
+      }, speed);
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      clearInterval(playInterval);
+      document.getElementById('playBtn').innerText = '▶ Auto';
+    }
+
+    // Atajos de teclado para presentaciones
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    window.onload = initVisualizer;
+  </script>
+</body>
+</html>

@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Permutaciones en Python (CHOOSE - EXPLORE - UNCHOOSE)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --accent: #f43f5e;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --purple: #c084fc;
+      --python-blue: #38bdf8;
+      --python-yellow: #facc15;
+      --code-bg: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --highlight-line: rgba(56, 189, 248, 0.22);
+      --highlight-border: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 1.2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1450px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: var(--python-yellow);
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .shortcuts-hint {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    kbd {
+      background: #334155;
+      padding: 0.15rem 0.38rem;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Barra Superior de Controles */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .controls-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"] {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: white;
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      width: 125px;
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    button {
+      background-color: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #475569;
+      border-color: #64748b;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.primary-btn {
+      background-color: var(--python-yellow);
+      color: #0f172a;
+      border-color: var(--python-yellow);
+      font-weight: 700;
+    }
+    button.primary-btn:hover:not(:disabled) {
+      background-color: #fde047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+
+    button.step-btn {
+      background-color: #0284c7;
+      color: white;
+      border-color: #38bdf8;
+      font-weight: 700;
+    }
+    button.step-btn:hover:not(:disabled) {
+      background-color: #0ea5e9;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    }
+
+    /* Barra de Progreso y Navegación */
+    .progress-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #0f172a;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .step-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .step-counter-text {
+      font-family: 'Consolas', monospace;
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    /* Layout Principal de 2 Columnas */
+    .main-workspace {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Panel del Árbol de Recursión (SVG) */
+    .tree-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tree-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tree-title {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tree-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 0.3rem; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-active { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+    .dot-leaf { background: var(--success); }
+    .dot-visited { background: #64748b; }
+
+    .tree-svg-container {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      justify-content: center;
+      min-height: 230px;
+    }
+
+    /* Estilos de Nodos y Enlaces SVG */
+    .tree-edge {
+      stroke: #334155;
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.3s, stroke-width 0.3s;
+    }
+
+    .tree-edge.edge-active {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      stroke-dasharray: 4;
+      animation: edgeFlow 1s linear infinite;
+    }
+
+    @keyframes edgeFlow {
+      to { stroke-dashoffset: -8; }
+    }
+
+    .tree-edge-label-bg {
+      fill: #1e293b;
+      stroke: #475569;
+      stroke-width: 1;
+      rx: 4;
+    }
+
+    .tree-edge-label {
+      font-family: 'Consolas', monospace;
+      font-size: 9.5px;
+      fill: #94a3b8;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: bold;
+    }
+
+    .tree-node-group {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .tree-node-rect {
+      fill: #1e293b;
+      stroke: #475569;
+      stroke-width: 1.5;
+      rx: 7;
+      transition: all 0.25s ease;
+    }
+
+    .tree-node-text {
+      font-family: 'Consolas', monospace;
+      font-size: 10.5px;
+      fill: #cbd5e1;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .node-active-tree .tree-node-rect {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: rgba(56, 189, 248, 0.2);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+    .node-active-tree .tree-node-text {
+      fill: #ffffff;
+      font-weight: 800;
+    }
+
+    .node-leaf-completed .tree-node-rect {
+      stroke: var(--success);
+      stroke-width: 2;
+      fill: rgba(34, 197, 94, 0.22);
+      filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.4));
+    }
+    .node-leaf-completed .tree-node-text {
+      fill: #86efac;
+    }
+
+    /* Panel de Contenedores de Python: current y remaining */
+    .python-structures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .structure-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .structure-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .structure-header.curr { color: #4ade80; }
+    .structure-header.rem { color: #38bdf8; }
+
+    .items-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 48px;
+      align-items: center;
+      background: #1e293b;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      border: 1px dashed #475569;
+    }
+
+    .struct-item {
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      animation: popIn 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .item-current {
+      background: #064e3b;
+      color: #86efac;
+      border: 1px solid #059669;
+    }
+
+    .item-remaining {
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+    }
+
+    .item-chosen {
+      background: #854d0e;
+      color: #fef08a;
+      border: 1px solid #eab308;
+      transform: scale(1.08);
+    }
+
+    .empty-placeholder {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* Banner de Evento de Memoria */
+    .mem-event-banner {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      font-family: 'Consolas', monospace;
+    }
+
+    .mem-event-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .badge-choose { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #eab308; }
+    .badge-explore { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid var(--primary); }
+    .badge-unchoose { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid var(--accent); }
+    .badge-base { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-global { background: #334155; color: #cbd5e1; border: 1px solid #64748b; }
+
+    .mem-event-text {
+      color: #e2e8f0;
+      flex: 1;
+    }
+
+    /* Caja de Explicación del Paso */
+    .step-box {
+      width: 100%;
+      background: #0f172a;
+      border-left: 4px solid var(--python-yellow);
+      padding: 0.8rem 0.95rem;
+      border-radius: 0 8px 8px 0;
+      min-height: 65px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+    }
+
+    .step-header-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-box .step-number {
+      font-size: 0.72rem;
+      color: var(--python-yellow);
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .step-phase-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .phase-choose { background: rgba(250, 204, 21, 0.25); color: #fef08a; border: 1px solid #eab308; }
+    .phase-explore { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; border: 1px solid var(--primary); }
+    .phase-unchoose { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 1px solid var(--accent); }
+    .phase-base { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid var(--success); }
+    .phase-global { background: #334155; color: #cbd5e1; }
+
+    .step-box .step-desc {
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .step-desc code {
+      background: #1e293b;
+      color: var(--primary);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.86em;
+    }
+
+    /* Terminal de Salida en Vivo (stdout) */
+    .terminal-card {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: #0f172a;
+      padding: 0.4rem 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .terminal-title {
+      font-size: 0.75rem;
+      font-family: 'Consolas', monospace;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mac-dots { display: flex; gap: 5px; }
+    .mac-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-body {
+      padding: 0.6rem 0.8rem;
+      font-family: 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      max-height: 110px;
+      overflow-y: auto;
+      color: #e2e8f0;
+    }
+
+    .terminal-line {
+      display: flex;
+      gap: 0.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .terminal-line.cmd { color: #facc15; font-weight: bold; }
+    .terminal-line.log-perm { color: #4ade80; }
+    .terminal-line.log-final { color: #38bdf8; font-weight: bold; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Panel de Código Python */
+    .code-card {
+      background: var(--code-bg);
+      border: 1px solid #334155;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: #1e293b;
+      padding: 0.48rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-header-title {
+      font-size: 0.78rem;
+      font-family: 'Consolas', monospace;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .code-viewer {
+      padding: 0.45rem 0;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 0.81rem;
+      line-height: 1.48;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 0.05rem 0.75rem;
+      transition: background-color 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .code-line-num {
+      width: 24px;
+      color: #475569;
+      user-select: none;
+      text-align: right;
+      margin-right: 0.85rem;
+      font-size: 0.74rem;
+    }
+
+    .code-line-content {
+      flex: 1;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+
+    .code-line.line-active {
+      background-color: var(--highlight-line);
+      border-left: 4px solid var(--python-yellow);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .code-line.line-active .code-line-num {
+      color: var(--python-yellow);
+      font-weight: bold;
+    }
+
+    .code-line.line-active::before {
+      content: '▶';
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.62rem;
+      color: var(--python-yellow);
+      animation: pulseArrow 1s infinite alternate;
+    }
+
+    @keyframes pulseArrow {
+      0% { transform: translateY(-50%) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-50%) translateX(2px); opacity: 1; }
+    }
+
+    /* Colores de Sintaxis de Python */
+    .py-kw { color: #f43f5e; font-weight: 600; } /* def, return, if, not, for, in */
+    .py-fn { color: #38bdf8; font-weight: 600; } /* permutations, backtrack, append, pop, range, len, list, print */
+    .py-tp { color: #22c55e; } /* list[str] */
+    .py-doc { color: #a7f3d0; font-style: italic; } /* """docstring""" */
+    .py-cm { color: #64748b; font-style: italic; } /* # CHOOSE, # EXPLORE, # UNCHOOSE */
+    .py-va { color: #f59e0b; } /* current, remaining, chars, results, i */
+    .py-op { color: #94a3b8; } /* :, ->, [], +, = */
+
+    /* Inspector de Memoria (Ámbito Exterior + Call Stack) */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .inspector-panel {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.65rem;
+    }
+
+    .inspector-panel-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .var-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.18rem 0;
+      font-family: 'Consolas', monospace;
+      font-size: 0.78rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .var-row:last-child { border-bottom: none; }
+    .var-name { color: #94a3b8; }
+    .var-val { color: var(--primary); font-weight: bold; }
+    .var-val.highlight { color: var(--python-yellow); }
+    .var-val.array-val { color: #6ee7b7; font-size: 0.73rem; }
+
+    /* Call Stack Visualizer */
+    .stack-list {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.25rem;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .stack-frame {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 0.22rem 0.45rem;
+      font-family: 'Consolas', monospace;
+      font-size: 0.73rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .stack-frame.active-frame {
+      background: rgba(250, 204, 21, 0.15);
+      border-color: var(--python-yellow);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .stack-frame.paused-frame {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: #475569;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .frame-badge {
+      font-size: 0.6rem;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    .frame-badge.top { background: var(--python-yellow); color: #0f172a; }
+    .frame-badge.wait { background: #334155; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Visualizador de Permutaciones en Python</h1>
+      <p>Patrón CHOOSE &middot; EXPLORE &middot; UNCHOOSE &middot; Árbol de Recursión Dinámico</p>
+      <div class="shortcuts-hint">
+        Atajos: <kbd>▶</kbd> Siguiente Paso &middot; <kbd>◀</kbd> Paso Anterior &middot; <kbd>Espacio</kbd> Auto-Reproducir/Pausar
+      </div>
+    </header>
+
+    <!-- Barra de Controles para Presentaciones -->
+    <section class="card controls-grid">
+      <div class="controls-main-row">
+        
+        <div class="input-group">
+          <label for="elementsInput">Elementos:</label>
+          <input type="text" id="elementsInput" value="A, B, C" placeholder="A, B, C">
+          <button onclick="initVisualizer()">Cargar</button>
+        </div>
+
+        <!-- Botones de Navegación Paso a Paso -->
+        <div class="input-group">
+          <button id="prevBtn" onclick="prevStep()">◀ Paso Anterior</button>
+          <button id="nextBtn" class="step-btn" onclick="nextStep()">Siguiente Paso ▶</button>
+          <button id="playBtn" class="primary-btn" onclick="togglePlay()">▶ Auto</button>
+          <button onclick="resetVisualizer()">↺ Reiniciar</button>
+        </div>
+
+        <!-- Control de Velocidad para el modo Auto -->
+        <div class="input-group">
+          <label for="speedRange">Velocidad Auto:</label>
+          <input type="range" id="speedRange" min="200" max="1600" value="850" step="50">
+        </div>
+
+      </div>
+
+      <!-- Barra de Progreso / Scrubber Interactivo -->
+      <div class="progress-bar-row">
+        <label for="stepProgressSlider" style="font-size: 0.8rem; white-space: nowrap;">Navegación:</label>
+        <input type="range" id="stepProgressSlider" class="step-slider" min="0" max="0" value="0" oninput="jumpToStep(this.value)">
+        <span class="step-counter-text" id="stepProgressLabel">Paso 1 / 1</span>
+      </div>
+    </section>
+
+    <!-- Área de Trabajo Principal en 2 Columnas -->
+    <main class="main-workspace">
+      
+      <!-- Columna Izquierda: Árbol de Recursión + Estructuras Python + Consola -->
+      <div class="column">
+        
+        <!-- Panel del Árbol de Recursión SVG Dinámico -->
+        <section class="card tree-card">
+          <div class="tree-header">
+            <div class="tree-title">
+              <span>🌳 Árbol de Recursión (current / remaining)</span>
+            </div>
+            <div class="tree-legend">
+              <div class="legend-item"><span class="legend-dot dot-active"></span> Activo</div>
+              <div class="legend-item"><span class="legend-dot dot-leaf"></span> Permutación ✅</div>
+              <div class="legend-item"><span class="legend-dot dot-visited"></span> Visitado</div>
+            </div>
+          </div>
+          <div class="tree-svg-container" id="treeContainer">
+            <svg id="treeSvg" width="600" height="240"></svg>
+          </div>
+        </section>
+
+        <!-- Contenedores de Memoria en Python: current y remaining -->
+        <div class="python-structures-grid">
+          
+          <!-- current: lista que se arma con append y pop -->
+          <div class="structure-card">
+            <div class="structure-header curr">
+              <span>📥 current (lo elegido)</span>
+              <span style="font-size: 0.7rem; font-family: monospace;" id="currCount">len = 0</span>
+            </div>
+            <div class="items-container" id="currentContainer">
+              <span class="empty-placeholder">[] (vacío)</span>
+            </div>
+          </div>
+
+          <!-- remaining: lista de elementos disponibles -->
+          <div class="structure-card">
+            <div class="structure-header rem">
+              <span>🎒 remaining (disponibles)</span>
+              <span style="font-size: 0.7rem; font-family: monospace;" id="remCount">len = 3</span>
+            </div>
+            <div class="items-container" id="remainingContainer"></div>
+          </div>
+
+        </div>
+
+        <!-- Banner de Eventos de Memoria (CHOOSE / EXPLORE / UNCHOOSE) -->
+        <div class="mem-event-banner" id="memBanner">
+          <span class="mem-event-badge badge-global" id="memBadge">[GLOBAL]</span>
+          <span class="mem-event-text" id="memActionText">Inicializando script de Python...</span>
+        </div>
+
+        <!-- Explicación Didáctica del Paso Actual -->
+        <div class="step-box">
+          <div class="step-header-info">
+            <div class="step-number" id="stepCounter">Paso 0 de 0</div>
+            <div class="step-phase-badge phase-global" id="phaseBadge">Inicio</div>
+          </div>
+          <div class="step-desc" id="stepDescription">Presiona "Siguiente Paso ▶" para comenzar la explicación paso a paso.</div>
+        </div>
+
+        <!-- Terminal de Salida en Vivo (stdout) -->
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="mac-dots">
+              <div class="mac-dot dot-red"></div>
+              <div class="mac-dot dot-yellow"></div>
+              <div class="mac-dot dot-green"></div>
+            </div>
+            <div class="terminal-title">
+              <span>Terminal &middot; python permutations.py</span>
+            </div>
+            <span style="font-size: 0.7rem; color: #64748b;" id="termLineCount">0 líneas</span>
+          </div>
+          <div class="terminal-body" id="terminalBody">
+            <div class="terminal-line cmd">&gt; python permutations.py</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Columna Derecha: Código Python Exacto del Docente + Inspector -->
+      <div class="column">
+        
+        <!-- Panel de Código Fuente en Python (18 Líneas) -->
+        <section class="card code-card">
+          <div class="code-header">
+            <div class="mac-dots">
+              <div class="mac-dot dot-red"></div>
+              <div class="mac-dot dot-yellow"></div>
+              <div class="mac-dot dot-green"></div>
+            </div>
+            <div class="code-header-title">
+              <span>permutations.py</span>
+            </div>
+            <span style="font-size: 0.72rem; color: var(--python-yellow); font-family: monospace;">Python 3.10+</span>
+          </div>
+
+          <div class="code-viewer" id="codeViewer">
+            <div class="code-line" id="line-1"><span class="code-line-num">1</span><span class="code-line-content"><span class="py-kw">def</span> <span class="py-fn">permutations</span>(<span class="py-va">chars</span>: <span class="py-tp">list[str]</span>) <span class="py-op">-&gt;</span> <span class="py-tp">list[list[str]]</span>:</span></div>
+            <div class="code-line" id="line-2"><span class="code-line-num">2</span><span class="code-line-content">    <span class="py-doc">"""Generate all permutations. Time O(n·n!), Space O(n·n!)."""</span></span></div>
+            <div class="code-line" id="line-3"><span class="code-line-num">3</span><span class="code-line-content">    <span class="py-va">results</span> <span class="py-op">=</span> []</span></div>
+            <div class="code-line" id="line-4"><span class="code-line-num">4</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-5"><span class="code-line-num">5</span><span class="code-line-content">    <span class="py-kw">def</span> <span class="py-fn">backtrack</span>(<span class="py-va">current</span>: <span class="py-tp">list[str]</span>, <span class="py-va">remaining</span>: <span class="py-tp">list[str]</span>):</span></div>
+            <div class="code-line" id="line-6"><span class="code-line-num">6</span><span class="code-line-content">        <span class="py-kw">if not</span> <span class="py-va">remaining</span>:          <span class="py-cm"># base case: nothing left to pick</span></span></div>
+            <div class="code-line" id="line-7"><span class="code-line-num">7</span><span class="code-line-content">            <span class="py-va">results</span>.<span class="py-fn">append</span>(<span class="py-fn">list</span>(<span class="py-va">current</span>))</span></div>
+            <div class="code-line" id="line-8"><span class="code-line-num">8</span><span class="code-line-content">            <span class="py-kw">return</span></span></div>
+            <div class="code-line" id="line-9"><span class="code-line-num">9</span><span class="code-line-content">        <span class="py-kw">for</span> <span class="py-va">i</span> <span class="py-kw">in</span> <span class="py-fn">range</span>(<span class="py-fn">len</span>(<span class="py-va">remaining</span>)):</span></div>
+            <div class="code-line" id="line-10"><span class="code-line-num">10</span><span class="code-line-content">            <span class="py-va">current</span>.<span class="py-fn">append</span>(<span class="py-va">remaining</span>[<span class="py-va">i</span>])              <span class="py-cm"># CHOOSE</span></span></div>
+            <div class="code-line" id="line-11"><span class="code-line-num">11</span><span class="code-line-content">            <span class="py-fn">backtrack</span>(<span class="py-va">current</span>, <span class="py-va">remaining</span>[:<span class="py-va">i</span>] <span class="py-op">+</span> <span class="py-va">remaining</span>[<span class="py-va">i</span><span class="py-op">+</span><span class="py-va">1</span>:])  <span class="py-cm"># EXPLORE</span></span></div>
+            <div class="code-line" id="line-12"><span class="code-line-num">12</span><span class="code-line-content">            <span class="py-va">current</span>.<span class="py-fn">pop</span>()                             <span class="py-cm"># UNCHOOSE (backtrack)</span></span></div>
+            <div class="code-line" id="line-13"><span class="code-line-num">13</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-14"><span class="code-line-num">14</span><span class="code-line-content">    <span class="py-fn">backtrack</span>([], <span class="py-va">chars</span>)</span></div>
+            <div class="code-line" id="line-15"><span class="code-line-num">15</span><span class="code-line-content">    <span class="py-kw">return</span> <span class="py-va">results</span></span></div>
+            <div class="code-line" id="line-16"><span class="code-line-num">16</span><span class="code-line-content"></span></div>
+            <div class="code-line" id="line-17"><span class="code-line-num">17</span><span class="code-line-content"><span class="py-cm"># Ejemplo de uso:</span></span></div>
+            <div class="code-line" id="line-18"><span class="code-line-num">18</span><span class="code-line-content"><span class="py-fn">print</span>(<span class="py-fn">permutations</span>([<span class="py-doc">'A'</span>, <span class="py-doc">'B'</span>, <span class="py-doc">'C'</span>]))</span></div>
+          </div>
+        </section>
+
+        <!-- Inspector de Ámbitos y Call Stack -->
+        <div class="inspector-grid">
+          
+          <!-- Ámbito de permutations -->
+          <div class="inspector-panel">
+            <div class="inspector-panel-title">
+              <span>📦 Variables de Ámbito</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">chars (entrada):</span>
+              <span class="var-val array-val" id="varChars">-</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">results (acumulador):</span>
+              <span class="var-val" id="varResults">[]</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">i actual (bucle):</span>
+              <span class="var-val highlight" id="varI">-</span>
+            </div>
+            <div class="var-row">
+              <span class="var-name">len(remaining):</span>
+              <span class="var-val highlight" id="varLenRem">-</span>
+            </div>
+          </div>
+
+          <!-- Pila de Llamadas (Call Stack) -->
+          <div class="inspector-panel">
+            <div class="inspector-panel-title">
+              <span>📚 Call Stack (Recursión)</span>
+            </div>
+            <div class="stack-list" id="stackList">
+              <div class="stack-frame active-frame">
+                <span>Global Module</span>
+                <span class="frame-badge top">TOP</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    let steps = [];
+    let currentStepIndex = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let totalExpectedPermutations = 0;
+    let fullTreeLayout = null;
+
+    function factorial(n) {
+      if (n <= 1) return 1;
+      return n * factorial(n - 1);
+    }
+
+    // Construcción del Layout del Árbol para el enfoque current / remaining
+    function buildFullTreeLayout(initialArr) {
+      const n = initialArr.length;
+      let leafCounter = 0;
+      const nodes = {};
+      const edges = [];
+
+      function recurse(current, remaining, parentId, chosenChar) {
+        const id = parentId ? `${parentId}_${chosenChar}` : 'root';
+        const isLeaf = remaining.length === 0;
+        const label = current.length === 0 ? '[]' : current.join('');
+        
+        const node = {
+          id,
+          depth: current.length,
+          parentId,
+          label: `[${label}]`,
+          chosenChar,
+          children: [],
+          leafIndex: null,
+          isLeaf
+        };
+        nodes[id] = node;
+
+        if (parentId) {
+          edges.push({
+            id: `${parentId}->${id}`,
+            from: parentId,
+            to: id,
+            label: `+ '${chosenChar}'`
+          });
+          nodes[parentId].children.push(id);
+        }
+
+        if (isLeaf) {
+          node.leafIndex = leafCounter++;
+        } else {
+          for (let i = 0; i < remaining.length; i++) {
+            const nextChosen = remaining[i];
+            const nextCurrent = [...current, nextChosen];
+            const nextRemaining = remaining.slice(0, i).concat(remaining.slice(i + 1));
+            recurse(nextCurrent, nextRemaining, id, nextChosen);
+          }
+        }
+      }
+
+      recurse([], initialArr, null, null);
+
+      const leafSpacing = n === 2 ? 180 : (n === 3 ? 92 : 60);
+      const levelHeight = 65;
+      const topPadding = 25;
+      const leftPadding = 45;
+
+      function assignCoords(nodeId) {
+        const node = nodes[nodeId];
+        node.y = topPadding + node.depth * levelHeight;
+        if (node.isLeaf) {
+          node.x = leftPadding + node.leafIndex * leafSpacing;
+        } else {
+          node.children.forEach(childId => assignCoords(childId));
+          const firstChild = nodes[node.children[0]];
+          const lastChild = nodes[node.children[node.children.length - 1]];
+          node.x = (firstChild.x + lastChild.x) / 2;
+        }
+      }
+
+      assignCoords('root');
+
+      const totalWidth = Math.max(520, leftPadding * 2 + (leafCounter - 1) * leafSpacing);
+      const totalHeight = topPadding * 2 + n * levelHeight + 35;
+
+      return { nodes, edges, totalWidth, totalHeight };
+    }
+
+    // Generador de Traza para el Algoritmo de Python (CHOOSE - EXPLORE - UNCHOOSE)
+    function generatePermutationSteps(initialArr) {
+      const trace = [];
+      const current = [];
+      const results = [];
+      const callStack = [];
+      const termLogs = [];
+
+      termLogs.push({ type: 'cmd', text: '> python permutations.py' });
+
+      const visibleNodeIds = new Set(['root']);
+      const visibleEdgeIds = new Set();
+      const completedLeafIds = new Set();
+
+      // Paso 1: Invocación en Línea 18
+      trace.push({
+        lines: [18],
+        current: [],
+        remaining: [...initialArr],
+        chosenIdx: null,
+        results: [],
+        i: '-',
+        phase: 'global',
+        callStack: [{ name: '__main__', desc: 'print(permutations(...))', status: 'active' }],
+        memBadge: { type: 'badge-global', text: '[GLOBAL]' },
+        memAction: 'Iniciando ejecución: print(permutations([' + initialArr.map(x => "'" + x + "'").join(', ') + ']))',
+        msg: 'Inicia el script de Python en la <strong>Línea 18</strong> invocando <code>permutations([\'A\', \'B\', \'C\'])</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso 2: Entrada a permutations (Líneas 1-3)
+      trace.push({
+        lines: [1, 3],
+        current: [],
+        remaining: [...initialArr],
+        chosenIdx: null,
+        results: [],
+        i: '-',
+        phase: 'global',
+        callStack: [
+          { name: '__main__', desc: 'esperando retorno', status: 'paused' },
+          { name: 'permutations(chars)', desc: 'results = []', status: 'active' }
+        ],
+        memBadge: { type: 'badge-global', text: '[INIT]' },
+        memAction: 'Creando results = [] en el ámbito de permutations',
+        msg: '<strong>Líneas 1-3</strong>: Se define la función y se inicializa la lista acumuladora <code>results = []</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso 3: Invocación de backtrack([], chars) en Línea 14
+      trace.push({
+        lines: [14],
+        current: [],
+        remaining: [...initialArr],
+        chosenIdx: null,
+        results: [],
+        i: '-',
+        phase: 'global',
+        callStack: [
+          { name: '__main__', desc: 'pausado', status: 'paused' },
+          { name: 'permutations(chars)', desc: 'llamando a backtrack([], chars)', status: 'active' }
+        ],
+        memBadge: { type: 'badge-explore', text: '[CALL]' },
+        memAction: 'Llamada inicial: backtrack(current=[], remaining=[' + initialArr.join(', ') + '])',
+        msg: '<strong>Línea 14</strong>: Inicia la recursión llamando a <code>backtrack([], chars)</code>.',
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Función Recursiva backtrack de Python
+      function backtrack(curr, rem, currentPath) {
+        visibleNodeIds.add(currentPath);
+
+        callStack.push({
+          name: `backtrack(len=${curr.length})`,
+          currStr: `[${curr.join(',')}]`,
+          remStr: `[${rem.join(',')}]`,
+          i: null,
+          status: 'active'
+        });
+
+        // Paso: Evaluación de Caso Base (Línea 6)
+        trace.push({
+          lines: [6],
+          current: [...curr],
+          remaining: [...rem],
+          chosenIdx: null,
+          results: [...results],
+          i: '-',
+          phase: 'global',
+          callStack: callStack.map(c => ({...c})),
+          memBadge: { type: 'badge-global', text: '[CHECK-BASE]' },
+          memAction: `Evaluando if not remaining: remaining tiene ${rem.length} elementos`,
+          msg: `<strong>Línea 6 (Caso Base)</strong>: Verificamos si <code>remaining</code> está vacío (<code>len = ${rem.length}</code>).`,
+          treeVisibleNodes: new Set(visibleNodeIds),
+          treeVisibleEdges: new Set(visibleEdgeIds),
+          treeCompletedLeaves: new Set(completedLeafIds),
+          activeTreeNodeId: currentPath,
+          termLogs: [...termLogs]
+        });
+
+        // CASO BASE (Líneas 6-8)
+        if (rem.length === 0) {
+          const permCopy = [...curr];
+          results.push(permCopy);
+          completedLeafIds.add(currentPath);
+
+          termLogs.push({
+            type: 'log-perm',
+            text: `Permutación #${results.length}: [ ${permCopy.map(x => "'" + x + "'").join(', ')} ]`
+          });
+
+          // Paso: results.append(list(current)) (Línea 7)
+          trace.push({
+            lines: [7],
+            current: [...curr],
+            remaining: [],
+            chosenIdx: null,
+            results: [...results],
+            i: '-',
+            phase: 'base',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-base', text: '[BASE-CASE]' },
+            memAction: `results.append(list(current)) -> Guardada copia [${permCopy.join(', ')}]`,
+            msg: `🎉 <strong>Línea 7 (¡Caso Base!)</strong>: <code>remaining</code> está vacío. Guardamos una copia <code>list(current)</code> en <code>results</code>.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          // Paso: return (Línea 8)
+          trace.push({
+            lines: [8],
+            current: [...curr],
+            remaining: [],
+            chosenIdx: null,
+            results: [...results],
+            i: '-',
+            phase: 'unchoose',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-unchoose', text: '[RETURN]' },
+            memAction: `return ejecutado. Regresando al marco anterior`,
+            msg: `<strong>Línea 8</strong>: Se ejecuta <code>return</code> para salir de esta rama y regresar al nivel anterior.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          callStack.pop();
+          return;
+        }
+
+        // BUCLE FOR (Líneas 9-12)
+        for (let i = 0; i < rem.length; i++) {
+          callStack[callStack.length - 1].i = i;
+          const chosenChar = rem[i];
+          const childPath = `${currentPath}_${chosenChar}`;
+          const edgeId = `${currentPath}->${childPath}`;
+
+          // 1. Evaluación del bucle for i in range(len(remaining)) (Línea 9)
+          trace.push({
+            lines: [9],
+            current: [...curr],
+            remaining: [...rem],
+            chosenIdx: i,
+            results: [...results],
+            i: i,
+            phase: 'global',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-global', text: '[FOR-LOOP]' },
+            memAction: `for i in range(${rem.length}): iteración i = ${i} (candidato '${chosenChar}')`,
+            msg: `<strong>Línea 9</strong>: Iteración <code>i = ${i}</code> de <code>range(${rem.length})</code>. Candidato seleccionado: <code>remaining[${i}] = '${chosenChar}'</code>.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+
+          // 2. PASO 1: CHOOSE -> current.append(remaining[i]) (Línea 10)
+          curr.push(chosenChar);
+          visibleEdgeIds.add(edgeId);
+          visibleNodeIds.add(childPath);
+
+          trace.push({
+            lines: [10],
+            current: [...curr],
+            remaining: [...rem],
+            chosenIdx: i,
+            results: [...results],
+            i: i,
+            phase: 'choose',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-choose', text: '[CHOOSE]' },
+            memAction: `current.append('${chosenChar}') -> current = [${curr.join(', ')}]`,
+            msg: `🟢 <strong>Línea 10 (CHOOSE / ELEGIR)</strong>: Añadimos <code>'${chosenChar}'</code> a <code>current</code> con <code>current.append()</code>.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: childPath,
+            termLogs: [...termLogs]
+          });
+
+          // 3. PASO 2: EXPLORE -> backtrack(current, remaining[:i] + remaining[i+1:]) (Línea 11)
+          const nextRemaining = rem.slice(0, i).concat(rem.slice(i + 1));
+
+          trace.push({
+            lines: [11],
+            current: [...curr],
+            remaining: [...nextRemaining],
+            chosenIdx: null,
+            results: [...results],
+            i: i,
+            phase: 'explore',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-explore', text: '[EXPLORE]' },
+            memAction: `Llamando a backtrack con remaining[:${i}] + remaining[${i+1}:] -> [${nextRemaining.join(', ')}]`,
+            msg: `⬇️ <strong>Línea 11 (EXPLORE / EXPLORAR)</strong>: Slicing <code>remaining[:${i}] + remaining[${i+1}:]</code> elimina <code>'${chosenChar}'</code> de las opciones. Descendemos en el árbol con <code>remaining = [${nextRemaining.join(', ')}]</code>.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: childPath,
+            termLogs: [...termLogs]
+          });
+
+          callStack[callStack.length - 1].status = 'paused';
+          backtrack(curr, nextRemaining, childPath);
+          callStack[callStack.length - 1].status = 'active';
+
+          // 4. PASO 3: UNCHOOSE -> current.pop() (Línea 12)
+          curr.pop();
+
+          trace.push({
+            lines: [12],
+            current: [...curr],
+            remaining: [...rem],
+            chosenIdx: i,
+            results: [...results],
+            i: i,
+            phase: 'unchoose',
+            callStack: callStack.map(c => ({...c})),
+            memBadge: { type: 'badge-unchoose', text: '[UNCHOOSE]' },
+            memAction: `current.pop() -> Sacamos '${chosenChar}' de current -> [${curr.join(', ')}]`,
+            msg: `↩️ <strong>Línea 12 (UNCHOOSE / DESHACER)</strong>: Ejecutamos <code>current.pop()</code> para retirar <code>'${chosenChar}'</code> y regresar al estado previo en el árbol antes de probar el siguiente candidato del bucle.`,
+            treeVisibleNodes: new Set(visibleNodeIds),
+            treeVisibleEdges: new Set(visibleEdgeIds),
+            treeCompletedLeaves: new Set(completedLeafIds),
+            activeTreeNodeId: currentPath,
+            termLogs: [...termLogs]
+          });
+        }
+
+        callStack.pop();
+      }
+
+      backtrack([], initialArr, 'root');
+
+      // Paso Final 1: return results (Línea 15)
+      trace.push({
+        lines: [15],
+        current: [],
+        remaining: [],
+        chosenIdx: null,
+        results: [...results],
+        i: '-',
+        phase: 'base',
+        callStack: [
+          { name: '__main__', desc: 'pausado', status: 'paused' },
+          { name: 'permutations(chars)', desc: `return results (${results.length} permutaciones)`, status: 'active' }
+        ],
+        memBadge: { type: 'badge-base', text: '[RETURN]' },
+        memAction: `return results entregado con ${results.length} permutaciones`,
+        msg: `<strong>Línea 15</strong>: La función finaliza ejecutando <code>return results</code>, devolviendo la lista completa con las <strong>${results.length} permutaciones</strong>.`,
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      // Paso Final 2: print final en Línea 18
+      termLogs.push({
+        type: 'log-final',
+        text: `Resultado final: [ ${results.map(r => `[${r.map(x => "'" + x + "'").join(', ')}]`).join(', ')} ]`
+      });
+
+      trace.push({
+        lines: [18],
+        current: [],
+        remaining: [],
+        chosenIdx: null,
+        results: [...results],
+        i: '-',
+        phase: 'base',
+        callStack: [
+          { name: '__main__', desc: 'print completado', status: 'active' }
+        ],
+        memBadge: { type: 'badge-global', text: '[COMPLETE]' },
+        memAction: `print(permutations(...)) finalizado con éxito`,
+        msg: `🎉 <strong>Línea 18</strong>: <code>print(...)</code> muestra el resultado final en la consola. ¡Ejecución completa!`,
+        treeVisibleNodes: new Set(visibleNodeIds),
+        treeVisibleEdges: new Set(visibleEdgeIds),
+        treeCompletedLeaves: new Set(completedLeafIds),
+        activeTreeNodeId: 'root',
+        termLogs: [...termLogs]
+      });
+
+      return trace;
+    }
+
+    // Renderizado del Árbol SVG
+    function renderTree(step) {
+      if (!fullTreeLayout) return;
+
+      const svg = document.getElementById('treeSvg');
+      svg.setAttribute('width', fullTreeLayout.totalWidth);
+      svg.setAttribute('height', fullTreeLayout.totalHeight);
+      svg.setAttribute('viewBox', `0 0 ${fullTreeLayout.totalWidth} ${fullTreeLayout.totalHeight}`);
+
+      const nodeWidth = 64;
+      const nodeHeight = 28;
+
+      let html = '';
+
+      fullTreeLayout.edges.forEach(edge => {
+        if (!step.treeVisibleEdges.has(edge.id)) return;
+
+        const fromNode = fullTreeLayout.nodes[edge.from];
+        const toNode = fullTreeLayout.nodes[edge.to];
+
+        const x1 = fromNode.x;
+        const y1 = fromNode.y + nodeHeight / 2;
+        const x2 = toNode.x;
+        const y2 = toNode.y - nodeHeight / 2;
+
+        const midY = (y1 + y2) / 2;
+        const pathD = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+
+        const isEdgeActive = step.activeTreeNodeId === toNode.id;
+
+        html += `<path d="${pathD}" class="tree-edge ${isEdgeActive ? 'edge-active' : ''}" />`;
+
+        const labelX = (x1 + x2) / 2;
+        const labelY = midY;
+        const labelText = edge.label || '';
+        const labelW = labelText.length * 6.2 + 8;
+
+        html += `
+          <g transform="translate(${labelX}, ${labelY})">
+            <rect x="${-labelW/2}" y="-8" width="${labelW}" height="16" class="tree-edge-label-bg" />
+            <text y="0" class="tree-edge-label">${labelText}</text>
+          </g>
+        `;
+      });
+
+      Object.values(fullTreeLayout.nodes).forEach(node => {
+        if (!step.treeVisibleNodes.has(node.id)) return;
+
+        const isActive = step.activeTreeNodeId === node.id;
+        const isCompletedLeaf = step.treeCompletedLeaves.has(node.id);
+
+        let nodeClass = 'tree-node-group';
+        if (isActive) nodeClass += ' node-active-tree';
+        else if (isCompletedLeaf) nodeClass += ' node-leaf-completed';
+
+        const rx = node.x - nodeWidth / 2;
+        const ry = node.y - nodeHeight / 2;
+
+        const checkMark = isCompletedLeaf ? ' ✅' : '';
+
+        html += `
+          <g class="${nodeClass}">
+            <rect x="${rx}" y="${ry}" width="${nodeWidth}" height="${nodeHeight}" class="tree-node-rect" />
+            <text x="${node.x}" y="${node.y}" class="tree-node-text">${node.label}${checkMark}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function initVisualizer() {
+      stopAutoPlay();
+      const rawInput = document.getElementById('elementsInput').value;
+      const elements = rawInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+      if (elements.length < 2 || elements.length > 4) {
+        alert('Por favor ingresa entre 2 y 4 elementos separados por coma para mantener un árbol visualmente claro (ej: A, B, C).');
+        return;
+      }
+
+      totalExpectedPermutations = factorial(elements.length);
+      fullTreeLayout = buildFullTreeLayout(elements);
+      steps = generatePermutationSteps(elements);
+
+      const slider = document.getElementById('stepProgressSlider');
+      slider.max = steps.length - 1;
+      slider.value = 0;
+
+      currentStepIndex = 0;
+      renderCurrentStep();
+    }
+
+    function highlightCodeLines(activeLines = []) {
+      document.querySelectorAll('.code-line').forEach(line => {
+        line.classList.remove('line-active');
+      });
+
+      activeLines.forEach(lineNum => {
+        const lineEl = document.getElementById(`line-${lineNum}`);
+        if (lineEl) {
+          lineEl.classList.add('line-active');
+          lineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function renderCurrentStep() {
+      if (steps.length === 0) return;
+
+      const step = steps[currentStepIndex];
+
+      // 1. Contador y Explicación
+      document.getElementById('stepCounter').innerText = `Paso ${currentStepIndex + 1} de ${steps.length}`;
+      document.getElementById('stepDescription').innerHTML = step.msg;
+
+      // Actualizar Slider y Label
+      const slider = document.getElementById('stepProgressSlider');
+      slider.value = currentStepIndex;
+      document.getElementById('stepProgressLabel').innerText = `Paso ${currentStepIndex + 1} / ${steps.length}`;
+
+      // Badge de Fase
+      const phaseBadge = document.getElementById('phaseBadge');
+      phaseBadge.className = 'step-phase-badge';
+      if (step.phase === 'choose') {
+        phaseBadge.classList.add('phase-choose');
+        phaseBadge.innerText = 'Paso A: CHOOSE (append)';
+      } else if (step.phase === 'explore') {
+        phaseBadge.classList.add('phase-explore');
+        phaseBadge.innerText = 'Paso B: EXPLORE (slicing)';
+      } else if (step.phase === 'unchoose') {
+        phaseBadge.classList.add('phase-unchoose');
+        phaseBadge.innerText = 'Paso C: UNCHOOSE (pop)';
+      } else if (step.phase === 'base') {
+        phaseBadge.classList.add('phase-base');
+        phaseBadge.innerText = 'Caso Base: results.append()';
+      } else {
+        phaseBadge.classList.add('phase-global');
+        phaseBadge.innerText = 'Ejecución Global';
+      }
+
+      // 2. Banner de Memoria
+      const memBadge = document.getElementById('memBadge');
+      memBadge.className = `mem-event-badge ${step.memBadge.type}`;
+      memBadge.innerText = step.memBadge.text;
+      document.getElementById('memActionText').innerText = step.memAction;
+
+      // 3. Renderizar el Árbol SVG
+      renderTree(step);
+
+      // 4. Renderizar Contenedores de Python: current y remaining
+      const currContainer = document.getElementById('currentContainer');
+      const remContainer = document.getElementById('remainingContainer');
+      document.getElementById('currCount').innerText = `len = ${step.current.length}`;
+      document.getElementById('remCount').innerText = `len = ${step.remaining.length}`;
+
+      currContainer.innerHTML = '';
+      if (step.current.length === 0) {
+        currContainer.innerHTML = '<span class="empty-placeholder">[] (vacío)</span>';
+      } else {
+        step.current.forEach(val => {
+          const item = document.createElement('div');
+          item.className = 'struct-item item-current';
+          item.innerText = `'${val}'`;
+          currContainer.appendChild(item);
+        });
+      }
+
+      remContainer.innerHTML = '';
+      if (step.remaining.length === 0) {
+        remContainer.innerHTML = '<span class="empty-placeholder">[] (vacío - nada que elegir)</span>';
+      } else {
+        step.remaining.forEach((val, idx) => {
+          const item = document.createElement('div');
+          item.className = 'struct-item item-remaining';
+          if (idx === step.chosenIdx) {
+            item.classList.add('item-chosen');
+          }
+          item.innerHTML = `<span style="font-size: 0.65rem; color: #64748b;">[${idx}]</span>'${val}'`;
+          remContainer.appendChild(item);
+        });
+      }
+
+      // 5. Terminal de Salida (stdout)
+      const termBody = document.getElementById('terminalBody');
+      termBody.innerHTML = '';
+      step.termLogs.forEach(log => {
+        const lineEl = document.createElement('div');
+        lineEl.className = `terminal-line ${log.type}`;
+        lineEl.innerText = log.text;
+        termBody.appendChild(lineEl);
+      });
+      document.getElementById('termLineCount').innerText = `${step.termLogs.length} líneas`;
+      termBody.scrollTop = termBody.scrollHeight;
+
+      // 6. Resaltado de Código Python
+      highlightCodeLines(step.lines);
+
+      // 7. Inspector de Variables
+      document.getElementById('varChars').innerText = `[${document.getElementById('elementsInput').value}]`;
+      document.getElementById('varResults').innerText = `[${step.results.length} permutaciones]`;
+      document.getElementById('varI').innerText = step.i !== undefined ? step.i : '-';
+      document.getElementById('varLenRem').innerText = step.remaining.length;
+
+      // 8. Visualizador de Call Stack
+      const stackList = document.getElementById('stackList');
+      stackList.innerHTML = '';
+      step.callStack.forEach((frame, idx) => {
+        const frameEl = document.createElement('div');
+        frameEl.className = 'stack-frame';
+        
+        const isTop = idx === step.callStack.length - 1;
+        if (isTop) frameEl.classList.add('active-frame');
+        else if (frame.status === 'paused') frameEl.classList.add('paused-frame');
+
+        let badgeHtml = isTop 
+          ? '<span class="frame-badge top">TOP (Activo)</span>' 
+          : '<span class="frame-badge wait">Pausado</span>';
+
+        let varsDesc = '';
+        if (frame.currStr) {
+          varsDesc = ` <span style="font-size: 0.7rem; color: #94a3b8;">current=${frame.currStr}, rem=${frame.remStr}</span>`;
+        } else if (frame.desc) {
+          varsDesc = ` <span style="font-size: 0.7rem; color: #94a3b8;">[${frame.desc}]</span>`;
+        }
+
+        frameEl.innerHTML = `
+          <div>
+            <span>${frame.name}</span>
+            ${varsDesc}
+          </div>
+          ${badgeHtml}
+        `;
+        stackList.appendChild(frameEl);
+      });
+
+      // 9. Estado de Botones
+      document.getElementById('prevBtn').disabled = currentStepIndex === 0;
+      document.getElementById('nextBtn').disabled = currentStepIndex === steps.length - 1;
+    }
+
+    function nextStep() {
+      if (currentStepIndex < steps.length - 1) {
+        currentStepIndex++;
+        renderCurrentStep();
+      } else {
+        stopAutoPlay();
+      }
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderCurrentStep();
+      }
+    }
+
+    function jumpToStep(stepIdx) {
+      const idx = parseInt(stepIdx, 10);
+      if (idx >= 0 && idx < steps.length) {
+        currentStepIndex = idx;
+        renderCurrentStep();
+      }
+    }
+
+    function resetVisualizer() {
+      stopAutoPlay();
+      currentStepIndex = 0;
+      renderCurrentStep();
+    }
+
+    function togglePlay() {
+      if (isPlaying) stopAutoPlay();
+      else startAutoPlay();
+    }
+
+    function startAutoPlay() {
+      if (currentStepIndex >= steps.length - 1) currentStepIndex = 0;
+      isPlaying = true;
+      document.getElementById('playBtn').innerText = '⏸ Pausa Auto';
+      
+      const speed = 1800 - parseInt(document.getElementById('speedRange').value);
+      playInterval = setInterval(() => {
+        if (currentStepIndex < steps.length - 1) nextStep();
+        else stopAutoPlay();
+      }, speed);
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      clearInterval(playInterval);
+      document.getElementById('playBtn').innerText = '▶ Auto';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+      else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    window.onload = initVisualizer;
+  </script>
+</body>
+</html>
